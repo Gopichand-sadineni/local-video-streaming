@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamFlix - Dashboard</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #141414;
+            color: white;
+            padding: 20px;
+        }
+
+        h1 {
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #333;
+            padding: 10px;
+            border-radius: 4px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            cursor: pointer;
+            background: #444;
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            margin: 10px 0 5px;
+            word-break: break-word;
+        }
+
+        .card span {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 120px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+        }
+
+        .logout {
+            float: right;
+            color: #e50914;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 15px; margin-bottom: 20px;">
+        <h1 style="border: none; padding: 0;">Browse Videos</h1>
+        <div>
+            <a href="/upload.html"
+                style="color: white; margin-right: 20px; text-decoration: none; background: #e50914; padding: 8px 15px; border-radius: 4px; font-weight: bold;">+
+                Upload</a>
+            <a href="/login.html" class="logout" onclick="document.cookie='token=; Max-Age=0'">Logout</a>
+        </div>
+    </div>
+    <div class="grid" id="videoGrid">
+        <!-- Videos will appear here -->
+        <p>Loading...</p>
+    </div>
+
+    <script>
+        async function loadVideos() {
+            try {
+                const response = await fetch('/api/videos');
+                if (response.status === 401 || response.url.includes('login.html')) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                const videos = await response.json();
+
+                const grid = document.getElementById('videoGrid');
+                grid.innerHTML = '';
+
+                if (videos.length === 0) {
+                    grid.innerHTML = '<p>No videos found. Upload some to the server!</p>';
+                    return;
+                }
+
+                videos.forEach(video => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.onclick = () => window.location.href = video.url;
+
+                    card.innerHTML = `
+                        <div class="thumbnail">▶</div>
+                        <h3>${video.name}</h3>
+                        <span>${video.type}</span>
+                    `;
+                    grid.appendChild(card);
+                });
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('videoGrid').innerHTML = '<p>Error loading videos.</p>';
+            }
+        }
+
+        loadVideos();
+    </script>
+</body>
+
+</html>
